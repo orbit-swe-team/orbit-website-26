@@ -6,6 +6,7 @@ import Image from "next/image";
 import { useState } from "react";
 
 type TeamName =
+  | "Core"
   | "Aerostructures"
   | "Avionics"
   | "Operations"
@@ -13,7 +14,13 @@ type TeamName =
   | "WebOps"
   | "RnD";
 
-type MemberRole = "Head" | "Manager" | "Coordinator" | "Alumni";
+type MemberRole =
+  | "President"
+  | "Vice President"
+  | "Head"
+  | "Manager"
+  | "Coordinator"
+  | "Alumni";
 
 type Member = {
   name: string;
@@ -25,7 +32,6 @@ type Member = {
   linkedin: string;
   github: string;
   instagram: string;
-  additionalDetails: string;
 };
 
 const IMAGE_BLUR_DATA_URL =
@@ -60,16 +66,81 @@ const profileImages: Record<string, string> = {
   "Parth Dinil": "/images/members/Parth Dinil.jpg",
 };
 
-const teamColors: Record<string, string> = {
-  Aerostructures: "bg-emerald-500/90",
-  Avionics: "bg-indigo-500/90",
-  Design: "bg-orange-500/90",
-  Operations: "bg-purple-500/90",
-  RnD: "bg-cyan-500/90",
-  WebOps: "bg-rose-500/90",
+const teamStyles: Record<
+  TeamName,
+  {
+    activeTab: string;
+    badge: string;
+    sectionHeader: string;
+  }
+> = {
+  Core: {
+    activeTab:
+      "bg-linear-to-r from-amber-200 to-yellow-300 text-black shadow-md",
+    badge: "bg-amber-500/90",
+    sectionHeader: "bg-linear-to-r from-amber-200 to-yellow-300",
+  },
+  Aerostructures: {
+    activeTab:
+      "bg-linear-to-r from-emerald-200 to-emerald-400 text-black shadow-md",
+    badge: "bg-emerald-500/90",
+    sectionHeader: "bg-linear-to-r from-emerald-200 to-emerald-400",
+  },
+  Avionics: {
+    activeTab:
+      "bg-linear-to-r from-indigo-200 to-indigo-400 text-black shadow-md",
+    badge: "bg-indigo-500/90",
+    sectionHeader: "bg-linear-to-r from-indigo-200 to-indigo-400",
+  },
+  Design: {
+    activeTab:
+      "bg-linear-to-r from-orange-200 to-orange-400 text-black shadow-md",
+    badge: "bg-orange-500/90",
+    sectionHeader: "bg-linear-to-r from-orange-200 to-orange-400",
+  },
+  Operations: {
+    activeTab:
+      "bg-linear-to-r from-purple-200 to-purple-400 text-black shadow-md",
+    badge: "bg-purple-500/90",
+    sectionHeader: "bg-linear-to-r from-purple-200 to-purple-400",
+  },
+  RnD: {
+    activeTab: "bg-linear-to-r from-cyan-200 to-cyan-400 text-black shadow-md",
+    badge: "bg-cyan-500/90",
+    sectionHeader: "bg-linear-to-r from-cyan-200 to-cyan-400",
+  },
+  WebOps: {
+    activeTab: "bg-linear-to-r from-rose-200 to-rose-400 text-black shadow-md",
+    badge: "bg-rose-500/90",
+    sectionHeader: "bg-linear-to-r from-rose-200 to-rose-400",
+  },
 };
 
 const members: Member[] = [
+  {
+    name: "President Placeholder",
+    state: {
+      team: "Core",
+
+      role: "President",
+    },
+    profileImage: null,
+    linkedin: "",
+    github: "",
+    instagram: "",
+  },
+  {
+    name: "Vice President Placeholder",
+    state: {
+      team: "Core",
+
+      role: "Vice President",
+    },
+    profileImage: null,
+    linkedin: "",
+    github: "",
+    instagram: "",
+  },
   {
     name: "Johan",
     state: {
@@ -81,7 +152,6 @@ const members: Member[] = [
     linkedin: "https://www.linkedin.com/in/johansuresh/",
     github: "",
     instagram: "",
-    additionalDetails: "Team President and Co-founder",
   },
   {
     name: "Bhadri",
@@ -94,7 +164,6 @@ const members: Member[] = [
     linkedin: "https://www.linkedin.com/in/bhadrinathan-v-t-176591264/",
     github: "",
     instagram: "https://www.instagram.com/bhadrinathan61/",
-    additionalDetails: "Team Vice President and Co-founder",
   },
   {
     name: "Riya Singh",
@@ -107,7 +176,6 @@ const members: Member[] = [
     linkedin: "https://www.linkedin.com/in/riya-singh-167b3a313",
     github: "",
     instagram: "the_word_shaker_riya",
-    additionalDetails: "",
   },
   {
     name: "Ankith",
@@ -120,7 +188,6 @@ const members: Member[] = [
     linkedin: "",
     github: "",
     instagram: "",
-    additionalDetails: "",
   },
   {
     name: "Sriya Ghosh",
@@ -133,7 +200,6 @@ const members: Member[] = [
     linkedin: "https://www.linkedin.com/in/sriya-ghosh-0a93792a3",
     github: "",
     instagram: "",
-    additionalDetails: "Orbit Project Manager",
   },
   {
     name: "Shivangi Das",
@@ -146,7 +212,6 @@ const members: Member[] = [
     linkedin: "https://www.linkedin.com/in/shivangi-das-7b633b298",
     github: "",
     instagram: "_shivangii_x_",
-    additionalDetails: "",
   },
   {
     name: "Rohith Naidu",
@@ -159,7 +224,6 @@ const members: Member[] = [
     linkedin: "https://www.linkedin.com/in/rohith-naidu-3825b32a6",
     github: "",
     instagram: "rohithnaidu19",
-    additionalDetails: "",
   },
   {
     name: "Sharvesh S",
@@ -172,7 +236,6 @@ const members: Member[] = [
     linkedin: "https://www.linkedin.com/in/sharvesh-s-208a50258",
     github: "",
     instagram: "",
-    additionalDetails: "",
   },
   {
     name: "Krishna Teja",
@@ -185,7 +248,6 @@ const members: Member[] = [
     linkedin: "https://www.linkedin.com/in/krishna-teja-krosuri-b450b4316",
     github: "https://github.com/krishnateja3369",
     instagram: "krishna_012007",
-    additionalDetails: "",
   },
   {
     name: "Sai Sudeep Notubilli",
@@ -198,8 +260,6 @@ const members: Member[] = [
     linkedin: "https://www.linkedin.com/in/sai-sudeep-notubilli-5a150826b",
     github: "",
     instagram: "@sud_eep._",
-    additionalDetails:
-      "Orbit PoC for Faculty Mentor and Pragyan ESI. Manager in operations, Coord in Aerostructures",
   },
   {
     name: "Priyamvada",
@@ -212,7 +272,6 @@ const members: Member[] = [
     linkedin: "https://www.linkedin.com/in/pandravada-priyamvada-51a169311",
     github: "",
     instagram: "pri_yumm_vada",
-    additionalDetails: "",
   },
   {
     name: "Aarushi Jaijith",
@@ -225,7 +284,6 @@ const members: Member[] = [
     linkedin: "https://www.linkedin.com/in/aarushi-jaijith-36b781351",
     github: "https://github.com/AarushiJaijith",
     instagram: "ashii.3010",
-    additionalDetails: "",
   },
   {
     name: "Srivishnu Janakiraman",
@@ -238,7 +296,6 @@ const members: Member[] = [
     linkedin: "https://www.linkedin.com/in/srivishnujanakiraman",
     github: "",
     instagram: "vishnnuuuuuuuuuu",
-    additionalDetails: "Aero lead and cofounder",
   },
   {
     name: "Rishie V",
@@ -251,7 +308,6 @@ const members: Member[] = [
     linkedin: "https://www.linkedin.com/in/rishie-v-18420a322",
     github: "https://github.com/rishiev2k7",
     instagram: "rishie_2k7",
-    additionalDetails: "",
   },
   {
     name: "Vaishnav Kaartik",
@@ -264,7 +320,6 @@ const members: Member[] = [
     linkedin: "https://www.linkedin.com/me?trk=p_mwlite_feed-secondary_nav",
     github: "",
     instagram: "@vk004_",
-    additionalDetails: "",
   },
   {
     name: "Sriharini",
@@ -277,7 +332,6 @@ const members: Member[] = [
     linkedin: "https://www.linkedin.com/in/sriharini-karthikeyan-5a26b6351",
     github: "",
     instagram: "blueberrymuffins22",
-    additionalDetails: "",
   },
   {
     name: "Giridhar Ajith",
@@ -290,7 +344,6 @@ const members: Member[] = [
     linkedin: "https://www.linkedin.com/in/giridhar-ajith-551295353",
     github: "",
     instagram: "@bakasarutobi",
-    additionalDetails: "",
   },
   {
     name: "Shruthi V",
@@ -303,7 +356,6 @@ const members: Member[] = [
     linkedin: "https://in.linkedin.com/in/shruthi-v-067222325",
     github: "",
     instagram: "titanium_2967",
-    additionalDetails: "",
   },
   {
     name: "Bala Guru Prasaad B",
@@ -316,7 +368,6 @@ const members: Member[] = [
     linkedin: "https://www.linkedin.com/in/bala-guru-prasaad-b-517b7031b",
     github: "",
     instagram: "bala_guru_prasaad",
-    additionalDetails: "",
   },
   {
     name: "D.LALITVIKRAM",
@@ -329,7 +380,6 @@ const members: Member[] = [
     linkedin: "https://www.linkedin.com/in/d-lalitvikram-48a361372",
     github: "",
     instagram: "lalit_____vikram",
-    additionalDetails: "",
   },
   {
     name: "Bala Aditya",
@@ -342,7 +392,6 @@ const members: Member[] = [
     linkedin: "https://www.linkedin.com/in/bala-aditya-mylavarapu/",
     github: "",
     instagram: "aditya_mylavarap",
-    additionalDetails: "",
   },
   {
     name: "Parth Dinil",
@@ -355,7 +404,6 @@ const members: Member[] = [
     linkedin: "https://www.linkedin.com/in/parth-dinil",
     github: "",
     instagram: "@i.m_p.arth",
-    additionalDetails: "",
   },
   {
     name: "Nikita Soni",
@@ -368,7 +416,6 @@ const members: Member[] = [
     linkedin: "https://www.linkedin.com/in/nikita-soni-4180b4329",
     github: "",
     instagram: "pixelita_edit",
-    additionalDetails: "",
   },
   {
     name: "Varun n krishna",
@@ -381,7 +428,6 @@ const members: Member[] = [
     linkedin: "https://www.linkedin.com/in/varun-n-krishna-3b06a2336",
     github: "https://github.com/VarunnKrishna2006",
     instagram: "krishnavarunn",
-    additionalDetails: "",
   },
   {
     name: "Sajja Akshith",
@@ -394,7 +440,6 @@ const members: Member[] = [
     linkedin: "https://linkedin.com/in/sajjaakshith",
     github: "",
     instagram: "",
-    additionalDetails: "",
   },
   {
     name: "Thejas Muppala",
@@ -407,7 +452,6 @@ const members: Member[] = [
     linkedin: "https://www.linkedin.com/feed/",
     github: "https://github.com/Thejas2006",
     instagram: "its_thejas_10",
-    additionalDetails: "",
   },
   {
     name: "Arulpavalan S A",
@@ -420,7 +464,6 @@ const members: Member[] = [
     linkedin: "https://www.linkedin.com/in/arulpavalan-s-a-7469932a1/",
     github: "https://github.com/ArulpavalanSA",
     instagram: "arul_pavalan",
-    additionalDetails: "",
   },
   {
     name: "WebOps Member",
@@ -433,7 +476,6 @@ const members: Member[] = [
     linkedin: "",
     github: "",
     instagram: "",
-    additionalDetails: "Profile image pending",
   },
   {
     name: "RnD Member",
@@ -446,7 +488,6 @@ const members: Member[] = [
     linkedin: "",
     github: "",
     instagram: "",
-    additionalDetails: "Profile image pending",
   },
   {
     name: "Alumni Member",
@@ -459,14 +500,16 @@ const members: Member[] = [
     linkedin: "",
     github: "",
     instagram: "",
-    additionalDetails: "Alumni profile pending",
   },
 ];
 
-const CURRENT_TEAM_TAB = "Our Current Team";
-const ALUMNI_TAB = "Alumni";
+const CURRENT_TEAM_TAB = "Our Current Team" as const;
+const ALUMNI_TAB = "Alumni" as const;
+
+type DirectoryTab = TeamName | typeof CURRENT_TEAM_TAB | typeof ALUMNI_TAB;
 
 const teamOrder: TeamName[] = [
+  "Core",
   "Aerostructures",
   "Avionics",
   "Operations",
@@ -475,7 +518,18 @@ const teamOrder: TeamName[] = [
   "RnD",
 ];
 
-const currentRoleOrder: MemberRole[] = ["Head", "Manager", "Coordinator"];
+const currentRoleOrder: MemberRole[] = [
+  "President",
+  "Vice President",
+  "Head",
+  "Manager",
+  "Coordinator",
+];
+
+const defaultActiveTab =
+  "bg-linear-to-r from-blue-200 to-cyan-300 text-black shadow-md";
+const inactiveTab = "bg-white/10 text-white hover:bg-white/20";
+const alumniSectionHeader = "bg-linear-to-r from-blue-200 to-cyan-300";
 
 function sortTeams(teams: TeamName[]) {
   return teams.sort((firstTeam, secondTeam) => {
@@ -511,6 +565,14 @@ function getRoleLabel(role: MemberRole) {
 }
 
 function getRoleHeading(role: MemberRole, count: number) {
+  if (role === "President") {
+    return `President (${count})`;
+  }
+
+  if (role === "Vice President") {
+    return `Vice President (${count})`;
+  }
+
   if (role === "Head") {
     return `Heads (${count})`;
   }
@@ -520,6 +582,28 @@ function getRoleHeading(role: MemberRole, count: number) {
   }
 
   return `${role}s (${count})`;
+}
+
+function getTabStyle(tab: DirectoryTab, isSelected: boolean) {
+  if (!isSelected) {
+    return inactiveTab;
+  }
+
+  if (tab === CURRENT_TEAM_TAB || tab === ALUMNI_TAB) {
+    return defaultActiveTab;
+  }
+
+  return teamStyles[tab].activeTab;
+}
+
+function getImageCaption(member: Member) {
+  if (member.profileImage) {
+    return null;
+  }
+
+  return member.state.role === "Alumni"
+    ? "Alumni profile pending"
+    : "Profile image pending";
 }
 
 function MemberPhoto({ member }: { member: Member }) {
@@ -562,6 +646,8 @@ function MemberPhoto({ member }: { member: Member }) {
 }
 
 function MemberCard({ member }: { member: Member }) {
+  const imageCaption = getImageCaption(member);
+
   return (
     <article className="overflow-hidden rounded-lg border border-white/10 bg-white/5 shadow-lg shadow-black/30 transition duration-300 hover:-translate-y-1 hover:border-white/25">
       <div className="relative">
@@ -578,17 +664,15 @@ function MemberCard({ member }: { member: Member }) {
               {getRoleLabel(member.state.role)}
             </span>
             <span
-              className={`text-xs font-semibold px-2 sm:px-3 py-0.5 sm:py-1 rounded-full ${teamColors[member.state.team] || "bg-gray-500/90"}`}
+              className={`text-xs font-semibold px-2 sm:px-3 py-0.5 sm:py-1 rounded-full ${teamStyles[member.state.team].badge}`}
             >
               {member.state.team}
             </span>
           </div>
 
-          {member.additionalDetails &&
-          member.additionalDetails !== "No" &&
-          member.additionalDetails !== "-" ? (
+          {imageCaption ? (
             <p className="text-xs sm:text-sm text-white/90 italic mb-2 sm:mb-3 line-clamp-2">
-              {member.additionalDetails}
+              {imageCaption}
             </p>
           ) : null}
 
@@ -638,14 +722,15 @@ function MemberCard({ member }: { member: Member }) {
 }
 
 export default function Team() {
-  const [selectedTeam, setSelectedTeam] = useState(CURRENT_TEAM_TAB);
+  const [selectedTeam, setSelectedTeam] =
+    useState<DirectoryTab>(CURRENT_TEAM_TAB);
 
   const currentMembers = members.filter((member) => !isAlumni(member));
   const alumniMembers = members.filter(isAlumni);
   const subTeams = sortTeams([
     ...new Set(currentMembers.map((member) => member.state.team)),
   ]);
-  const allTabs = [CURRENT_TEAM_TAB, ...subTeams, ALUMNI_TAB];
+  const allTabs: DirectoryTab[] = [CURRENT_TEAM_TAB, ...subTeams, ALUMNI_TAB];
 
   const isCurrentTeamTab = selectedTeam === CURRENT_TEAM_TAB;
   const isAlumniTab = selectedTeam === ALUMNI_TAB;
@@ -699,8 +784,8 @@ export default function Team() {
                 onClick={() => setSelectedTeam(tab)}
                 className={`px-4 sm:px-6 py-2 sm:py-3 rounded-lg font-semibold transition-all duration-200 whitespace-nowrap shrink-0 text-sm sm:text-base flex items-center gap-1.5 ${
                   selectedTeam === tab
-                    ? "bg-linear-to-r from-blue-200 to-cyan-300 text-black shadow-md"
-                    : "bg-white/10 text-white hover:bg-white/20"
+                    ? getTabStyle(tab, true)
+                    : getTabStyle(tab, false)
                 }`}
               >
                 {tab}
@@ -711,7 +796,9 @@ export default function Team() {
 
         {isAlumniTab ? (
           <div className="mb-6 sm:mb-8 mt-3 sm:mt-5 pt-2 sm:pt-4">
-            <div className="bg-linear-to-r from-blue-200 to-cyan-300 rounded-lg shadow-lg p-4 sm:p-6 mb-4">
+            <div
+              className={`${alumniSectionHeader} rounded-lg shadow-lg p-4 sm:p-6 mb-4`}
+            >
               <h2 className="text-lg sm:text-2xl font-bold text-black flex items-center gap-2 sm:gap-3">
                 <Briefcase className="w-5 h-5 sm:w-7 sm:h-7 shrink-0" />
                 Alumni
@@ -731,7 +818,9 @@ export default function Team() {
                 key={team}
                 className="mb-6 sm:mb-8 mt-3 sm:mt-5 pt-2 sm:pt-4"
               >
-                <div className="bg-linear-to-r from-blue-200 to-cyan-300 rounded-lg shadow-lg p-4 sm:p-6 mb-4">
+                <div
+                  className={`${teamStyles[team].sectionHeader} rounded-lg shadow-lg p-4 sm:p-6 mb-4`}
+                >
                   <h2 className="text-lg sm:text-2xl font-bold text-black flex items-center gap-2 sm:gap-3">
                     <Briefcase className="w-5 h-5 sm:w-7 sm:h-7 shrink-0" />
                     {team}
