@@ -2,32 +2,12 @@
 
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { z } from "zod";
 import { auth } from "@/lib/auth";
 import { getCurrentUser } from "@/lib/auth-guards";
 import { getSafeRedirectPath, TARGET_URI_PARAM } from "@/lib/auth-redirects";
+import { setPasswordFormSchema } from "@/lib/auth-validation";
 import { db } from "../../../../db";
 import type { SetPasswordState } from "./state";
-
-const MIN_PASSWORD_LENGTH = 8;
-const MAX_PASSWORD_LENGTH = 128;
-
-const setPasswordSchema = z
-  .object({
-    password: z
-      .string({ error: "Enter and confirm your password." })
-      .min(1, "Enter and confirm your password.")
-      .min(MIN_PASSWORD_LENGTH, "Password must be at least 8 characters.")
-      .max(MAX_PASSWORD_LENGTH, "Password must be 128 characters or fewer."),
-    confirmPassword: z
-      .string({ error: "Enter and confirm your password." })
-      .min(1, "Enter and confirm your password."),
-    [TARGET_URI_PARAM]: z.string().optional(),
-  })
-  .refine((data) => data.password === data.confirmPassword, {
-    message: "Passwords do not match.",
-    path: ["confirmPassword"],
-  });
 
 type RequestHeaders = Awaited<ReturnType<typeof headers>>;
 
@@ -84,7 +64,7 @@ export async function setPasswordAction(
   _prevState: SetPasswordState,
   formData: FormData,
 ): Promise<SetPasswordState> {
-  const parsedFields = setPasswordSchema.safeParse({
+  const parsedFields = setPasswordFormSchema.safeParse({
     password: formData.get("password"),
     confirmPassword: formData.get("confirmPassword"),
     [TARGET_URI_PARAM]: formData.get(TARGET_URI_PARAM) ?? undefined,

@@ -3,12 +3,19 @@
 import { ArrowRight, LockKeyhole, Mail, Rocket, UserPlus } from "lucide-react";
 import Link from "next/link";
 import { type FormEvent, useState } from "react";
+import { z } from "zod";
 import { signInWithDauth, signInWithPassword } from "@/lib/auth-utils";
+import { loginFormSchema, MAX_PASSWORD_LENGTH } from "@/lib/auth-validation";
 
 type LoginFormProps = {
   authCallbackPath: string;
   loginErrorPath: string;
   signupPath: string;
+};
+
+type LoginFieldErrors = {
+  email?: string;
+  password?: string;
 };
 
 function getAuthErrorMessage(result: unknown) {
@@ -33,6 +40,7 @@ export default function LoginForm({
   signupPath,
 }: LoginFormProps) {
   const [authError, setAuthError] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<LoginFieldErrors>({});
   const [passwordSubmitting, setPasswordSubmitting] = useState(false);
   const [dauthSubmitting, setDauthSubmitting] = useState(false);
   const [rocketLaunching, setRocketLaunching] = useState(false);
@@ -42,26 +50,41 @@ export default function LoginForm({
     requestAnimationFrame(() => setRocketLaunching(true));
   }
 
+  function clearFieldError(field: keyof LoginFieldErrors) {
+    setFieldErrors((errors) =>
+      errors[field] ? { ...errors, [field]: undefined } : errors,
+    );
+    setAuthError(null);
+  }
+
   async function handlePasswordSignIn(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setAuthError(null);
-    setPasswordSubmitting(true);
 
     const formData = new FormData(event.currentTarget);
-    const email = String(formData.get("email") ?? "").trim();
-    const password = String(formData.get("password") ?? "");
+    const parsedFields = loginFormSchema.safeParse({
+      email: formData.get("email"),
+      password: formData.get("password"),
+    });
 
-    if (!email || !password) {
-      setAuthError("Enter your NITT email and password.");
-      setPasswordSubmitting(false);
+    if (!parsedFields.success) {
+      const errors = z.flattenError(parsedFields.error).fieldErrors;
+
+      setFieldErrors({
+        email: errors.email?.[0],
+        password: errors.password?.[0],
+      });
       return;
     }
+
+    setFieldErrors({});
+    setPasswordSubmitting(true);
 
     try {
       const result = await signInWithPassword({
         callbackURL: authCallbackPath,
-        email,
-        password,
+        email: parsedFields.data.email,
+        password: parsedFields.data.password,
       });
       const errorMessage = getAuthErrorMessage(result);
 
@@ -117,7 +140,11 @@ export default function LoginForm({
         </div>
 
         <div className="login-rise login-rise-delay w-full max-w-xl border border-white/15 bg-black/80 p-5 text-left shadow-[0_0_60px_rgba(59,130,246,0.12)] sm:p-8">
-          <form className="space-y-6 font-mono" onSubmit={handlePasswordSignIn}>
+          <form
+            className="space-y-6 font-mono"
+            noValidate
+            onSubmit={handlePasswordSignIn}
+          >
             <div className="space-y-2">
               <h2 className="text-3xl font-bold">Login</h2>
               <p className="text-sm text-white/60">
@@ -128,32 +155,75 @@ export default function LoginForm({
             <div className="space-y-4">
               <label className="block space-y-2">
                 <span className="text-sm font-medium text-white/75">Email</span>
-                <span className="flex h-12 items-center gap-3 border border-white/15 bg-white/5 px-4 transition focus-within:border-blue-300/60 focus-within:bg-white/10">
+                <span
+                  className={`flex h-12 items-center gap-3 border bg-white/5 px-4 transition focus-within:bg-white/10 ${
+                    fieldErrors.email
+                      ? "border-red-300/60 focus-within:border-red-200"
+                      : "border-white/15 focus-within:border-blue-300/60"
+                  }`}
+                >
                   <Mail className="h-4 w-4 text-blue-100" />
                   <input
                     type="email"
                     name="email"
                     autoComplete="email"
+                    aria-describedby={
+                      fieldErrors.email ? "login-email-error" : undefined
+                    }
+                    aria-invalid={Boolean(fieldErrors.email)}
+                    onChange={() => clearFieldError("email")}
                     placeholder="112124014@nitt.edu"
+                    required
                     className="w-full bg-transparent font-mono text-sm text-white outline-none placeholder:text-white/35"
                   />
                 </span>
+                {fieldErrors.email ? (
+                  <p
+                    id="login-email-error"
+                    aria-live="polite"
+                    className="text-xs leading-5 text-red-200"
+                  >
+                    {fieldErrors.email}
+                  </p>
+                ) : null}
               </label>
 
               <label className="block space-y-2">
                 <span className="text-sm font-medium text-white/75">
                   Password
                 </span>
-                <span className="flex h-12 items-center gap-3 border border-white/15 bg-white/5 px-4 transition focus-within:border-blue-300/60 focus-within:bg-white/10">
+                <span
+                  className={`flex h-12 items-center gap-3 border bg-white/5 px-4 transition focus-within:bg-white/10 ${
+                    fieldErrors.password
+                      ? "border-red-300/60 focus-within:border-red-200"
+                      : "border-white/15 focus-within:border-blue-300/60"
+                  }`}
+                >
                   <LockKeyhole className="h-4 w-4 text-blue-100" />
                   <input
                     type="password"
                     name="password"
                     autoComplete="current-password"
+                    aria-describedby={
+                      fieldErrors.password ? "login-password-error" : undefined
+                    }
+                    aria-invalid={Boolean(fieldErrors.password)}
+                    maxLength={MAX_PASSWORD_LENGTH}
+                    onChange={() => clearFieldError("password")}
                     placeholder="Password"
+                    required
                     className="w-full bg-transparent font-mono text-sm text-white outline-none placeholder:text-white/35"
                   />
                 </span>
+                {fieldErrors.password ? (
+                  <p
+                    id="login-password-error"
+                    aria-live="polite"
+                    className="text-xs leading-5 text-red-200"
+                  >
+                    {fieldErrors.password}
+                  </p>
+                ) : null}
               </label>
             </div>
 
