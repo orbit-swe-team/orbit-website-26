@@ -1,6 +1,10 @@
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { nextCookies } from "better-auth/next-js";
+import {
+  type OAuth2Tokens,
+  validateAuthorizationCode,
+} from "better-auth/oauth2";
 import { genericOAuth } from "better-auth/plugins";
 import { db } from "../../db";
 import { authSchema } from "../../db/schema";
@@ -21,6 +25,65 @@ function getRequiredEnv(name: string) {
   }
 
   return value;
+}
+
+function getDauthTokenExpiry(value: unknown) {
+  const numericValue =
+    typeof value === "number"
+      ? value
+      : typeof value === "string" && value.trim()
+        ? Number(value)
+        : Number.NaN;
+
+  if (!Number.isFinite(numericValue) || numericValue <= 0) {
+    return undefined;
+  }
+
+  const expiresAtMilliseconds =
+    numericValue >= 1_000_000_000_000
+      ? numericValue
+      : numericValue >= 1_000_000_000
+        ? numericValue * 1_000
+        : Date.now() + numericValue * 1_000;
+  const expiresAt = new Date(expiresAtMilliseconds);
+
+  return Number.isNaN(expiresAt.getTime()) ? undefined : expiresAt;
+}
+
+async function exchangeDauthAuthorizationCode({
+  code,
+  redirectURI,
+  codeVerifier,
+}: {
+  code: string;
+  redirectURI: string;
+  codeVerifier?: string;
+}): Promise<OAuth2Tokens> {
+  const tokens = await validateAuthorizationCode({
+    code,
+    codeVerifier,
+    redirectURI,
+    tokenEndpoint: DAUTH_TOKEN_URL,
+    authentication: "post",
+    options: {
+      clientId: getRequiredEnv("DAUTH_CLIENT_ID"),
+      clientSecret: getRequiredEnv("DAUTH_SECRET"),
+    },
+  });
+  const accessTokenExpiresAt = getDauthTokenExpiry(tokens.raw?.expires_in);
+  const refreshTokenExpiresAt = getDauthTokenExpiry(
+    tokens.raw?.refresh_token_expires_in,
+  );
+
+  if (accessTokenExpiresAt) {
+    tokens.accessTokenExpiresAt = accessTokenExpiresAt;
+  }
+
+  if (refreshTokenExpiresAt) {
+    tokens.refreshTokenExpiresAt = refreshTokenExpiresAt;
+  }
+
+  return tokens;
 }
 
 async function readDauthUserInfo(accessToken: string) {
@@ -47,7 +110,6 @@ async function readDauthUserInfo(accessToken: string) {
   const dauthProfile = normalizeDauthProfile(rawProfile);
 
   return {
-    ...rawProfile,
     batch: dauthProfile.batch,
     dauthId: dauthProfile.dauthId,
     email: dauthProfile.email,
@@ -101,6 +163,7 @@ export const auth = betterAuth({
           clientSecret: getRequiredEnv("DAUTH_SECRET"),
           authorizationUrl: DAUTH_AUTHORIZATION_URL,
           disableImplicitSignUp: true,
+          getToken: exchangeDauthAuthorizationCode,
           tokenUrl: DAUTH_TOKEN_URL,
           scopes: DAUTH_SCOPES,
           async getUserInfo(tokens) {

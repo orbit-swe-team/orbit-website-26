@@ -16,7 +16,11 @@ function getAuthErrorMessage(result: unknown) {
 
   const error = result.error;
 
-  if (!error || typeof error !== "object" || !("message" in error)) {
+  if (!error) {
+    return null;
+  }
+
+  if (typeof error !== "object" || !("message" in error)) {
     return "Unable to start DAuth sign up. Please try again.";
   }
 
