@@ -4,59 +4,56 @@ Next.js App Router website for Orbit NIT Trichy.
 
 ## Local Database
 
-The app uses Postgres through Prisma. Copy the example env and fill in the auth
-values:
+Postgres runs in Docker, so it does not need to be installed directly on your
+computer.
+
+Copy the example environment files:
 
 ```bash
 cp .env.example .env.local
+cp .env.docker.example .env.docker
 ```
 
-For quick local verification with Prisma's local Postgres server, run this in
-one terminal:
+Replace the database password placeholder in both copied files with the same
+local password. Then start Postgres:
 
 ```bash
-npx prisma dev
+pnpm db:up
 ```
 
-Copy the printed `DATABASE_URL` and `SHADOW_DATABASE_URL` into `.env.local`.
-Then, in a second terminal, apply the current schema without creating
-migrations:
+The first start downloads PostgreSQL and creates the database. Its contents are
+kept in a Docker volume, so stopping or restarting Docker does not delete them.
+
+Apply the current database schema:
 
 ```bash
-npm run db:push
-npm run db:generate
-```
-
-`prisma migrate dev` can be used later with a normal local Postgres database
-when we want to create durable migration files.
-
-For a normal host Postgres database, use:
-
-```env
-DATABASE_URL="postgresql://orbit:orbit@localhost:5432/orbit?schema=public"
+pnpm db:push
+pnpm db:generate
 ```
 
 Useful commands:
 
 ```bash
-npm run db:push
-npm run db:migrate
-npm run db:generate
-npm run db:studio
+pnpm db:up
+pnpm db:down
+pnpm db:logs
+pnpm db:push
+pnpm db:migrate
+pnpm db:generate
+pnpm db:studio
 ```
 
 ## Getting Started
 
-First, run the development server:
+This repository uses pnpm `9.15.9`; npm installs are blocked to prevent lockfile
+conflicts. Install the project Node version, enable pnpm, and start the
+development server:
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
+nvm install
+corepack enable pnpm
+pnpm install
 pnpm dev
-# or
-bun dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
