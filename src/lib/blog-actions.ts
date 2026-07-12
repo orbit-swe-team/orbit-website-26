@@ -17,14 +17,14 @@ export async function createNewPost() {
 
 export async function updatePost(_postId: string) {
   // const user = await requireSession({ mode: "throw" });
-  // const post = await db.post.findUnique(...)
+  // TODO: load the post and verify canUpdatePost(user, post).
   // if (!post || !canUpdatePost(user, post)) throw new Error("Unauthorized");
   // TODO: update the post.
 }
 
 export async function deletePost(_postId: string) {
   // const user = await requireWriter({ mode: "throw" });
-  // const post = await db.post.findUnique(...)
+  // TODO: load the post and verify canDeletePost(user, post).
   // if (!post || !canDeletePost(user, post)) throw new Error("Unauthorized");
   // TODO: delete the post.
 }

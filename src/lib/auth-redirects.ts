@@ -1,4 +1,4 @@
-import { UserRole } from "@/generated/prisma/enums";
+import { type UserRole, UserRole as UserRoles } from "@/lib/user-roles";
 
 const INTERNAL_REDIRECT_ORIGIN = "https://orbit.local";
 const MAX_REDIRECT_TARGET_LENGTH = 2048;
@@ -104,7 +104,7 @@ export function getPathWithTargetUri(path: string, targetUri: unknown) {
 
 export function getPostLoginRedirectPath(user: { role: UserRole }) {
   switch (user.role) {
-    case UserRole.USER:
+    case UserRoles.USER:
       return BLOG_PAGE;
     default:
       return BLOG_PAGE;

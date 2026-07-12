@@ -47,6 +47,3 @@ next-env.d.ts
 PROJECT_OVERVIEW_REPORT.md
 AGENTS.md
 CLAUDE.md
-
-
-/src/generated/prisma

@@ -1,5 +1,6 @@
-import { PrismaPg } from "@prisma/adapter-pg";
-import { PrismaClient } from "../src/generated/prisma/client";
+import { drizzle, type PostgresJsDatabase } from "drizzle-orm/postgres-js";
+import postgres from "postgres";
+import { authSchema } from "./schema";
 
 const databaseUrl = process.env.DATABASE_URL;
 
@@ -7,18 +8,21 @@ if (!databaseUrl) {
   throw new Error("DATABASE_URL is not set");
 }
 
-const adapter = new PrismaPg({ connectionString: databaseUrl });
-
-const globalForPrisma = globalThis as unknown as {
-  db?: PrismaClient;
+const globalForDatabase = globalThis as unknown as {
+  postgresClient?: ReturnType<typeof postgres>;
+  drizzleDb?: PostgresJsDatabase<typeof authSchema>;
 };
 
+const postgresClient =
+  globalForDatabase.postgresClient ?? postgres(databaseUrl);
+
 export const db =
-  globalForPrisma.db ??
-  new PrismaClient({
-    adapter,
+  globalForDatabase.drizzleDb ??
+  drizzle(postgresClient, {
+    schema: authSchema,
   });
 
 if (process.env.NODE_ENV !== "production") {
-  globalForPrisma.db = db;
+  globalForDatabase.postgresClient = postgresClient;
+  globalForDatabase.drizzleDb = db;
 }

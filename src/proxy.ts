@@ -1,5 +1,7 @@
+import { eq } from "drizzle-orm";
 import { type NextRequest, NextResponse } from "next/server";
 import { db } from "../db";
+import { user as userTable } from "../db/schema";
 import { auth } from "./lib/auth";
 import {
   AUTH_REDIRECT_PAGE,
@@ -10,12 +12,13 @@ import {
   SET_PASSWORD_PAGE,
   TARGET_URI_PARAM,
 } from "./lib/auth-redirects";
+import type { UserRole } from "./lib/user-roles";
 
 const AUTH_API_PREFIX = "/api/auth";
 
 type ProxyUser = {
   passwordSetAt: Date | null;
-  role: NonNullable<Awaited<ReturnType<typeof db.user.findUnique>>>["role"];
+  role: UserRole;
 };
 
 function getPathWithSearch(request: NextRequest) {
@@ -104,10 +107,16 @@ export async function proxy(request: NextRequest) {
   let user: ProxyUser | null;
 
   try {
-    user = await db.user.findUnique({
-      where: { id: session.user.id },
-      select: { passwordSetAt: true, role: true },
-    });
+    const [currentUser] = await db
+      .select({
+        passwordSetAt: userTable.passwordSetAt,
+        role: userTable.role,
+      })
+      .from(userTable)
+      .where(eq(userTable.id, session.user.id))
+      .limit(1);
+
+    user = currentUser ?? null;
   } catch (error) {
     console.error("proxy:findUser failed", error);
 

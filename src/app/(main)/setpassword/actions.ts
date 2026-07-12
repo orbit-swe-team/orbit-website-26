@@ -1,5 +1,6 @@
 "use server";
 
+import { and, eq, isNotNull } from "drizzle-orm";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
@@ -7,6 +8,10 @@ import { getCurrentUser } from "@/lib/auth-guards";
 import { getSafeRedirectPath, TARGET_URI_PARAM } from "@/lib/auth-redirects";
 import { setPasswordFormSchema } from "@/lib/auth-validation";
 import { db } from "../../../../db";
+import {
+  account as accountTable,
+  user as userTable,
+} from "../../../../db/schema";
 import type { SetPasswordState } from "./state";
 
 type RequestHeaders = Awaited<ReturnType<typeof headers>>;
@@ -24,23 +29,31 @@ function getErrorMessage(error: unknown) {
 }
 
 async function markPasswordAsSet(userId: string) {
-  await db.user.update({
-    where: { id: userId },
-    data: { passwordSetAt: new Date() },
-  });
+  const updatedUsers = await db
+    .update(userTable)
+    .set({ passwordSetAt: new Date() })
+    .where(eq(userTable.id, userId))
+    .returning({ id: userTable.id });
+
+  if (updatedUsers.length === 0) {
+    throw new Error("Unable to mark the password as set: user was not found.");
+  }
 }
 
 async function hasCredentialPassword(userId: string) {
-  const account = await db.account.findFirst({
-    where: {
-      userId,
-      providerId: "credential",
-      password: { not: null },
-    },
-    select: { id: true },
-  });
+  const [credentialAccount] = await db
+    .select({ id: accountTable.id })
+    .from(accountTable)
+    .where(
+      and(
+        eq(accountTable.userId, userId),
+        eq(accountTable.providerId, "credential"),
+        isNotNull(accountTable.password),
+      ),
+    )
+    .limit(1);
 
-  return Boolean(account);
+  return Boolean(credentialAccount);
 }
 
 async function createPasswordSession(

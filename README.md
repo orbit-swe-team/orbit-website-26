@@ -27,8 +27,20 @@ kept in a Docker volume, so stopping or restarting Docker does not delete them.
 Apply the current database schema:
 
 ```bash
-pnpm db:push
+pnpm db:migrate
+```
+
+The first Drizzle migration is for an empty database. Do not run it against a
+database where Prisma already created the auth tables; it will stop because the
+tables already exist. Such a database must first record the initial migration
+as already applied. New databases, including this local Docker setup, can run
+`pnpm db:migrate` normally.
+
+When `db/schema.ts` changes, create and review a migration before applying it:
+
+```bash
 pnpm db:generate
+pnpm db:migrate
 ```
 
 Useful commands:
@@ -37,9 +49,9 @@ Useful commands:
 pnpm db:up
 pnpm db:down
 pnpm db:logs
-pnpm db:push
 pnpm db:migrate
 pnpm db:generate
+pnpm db:check
 pnpm db:studio
 ```
 

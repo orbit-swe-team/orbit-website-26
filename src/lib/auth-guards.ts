@@ -1,10 +1,11 @@
+import { eq } from "drizzle-orm";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import type { User } from "@/generated/prisma/client";
-import { UserRole } from "@/generated/prisma/enums";
 import { BLOG_PAGE } from "@/lib/auth-redirects";
 import { db } from "../../db";
+import { type User, user as userTable } from "../../db/schema";
 import { auth } from "./auth";
+import { type UserRole, UserRole as UserRoles } from "./user-roles";
 
 type AuthGuardErrorCode = "UNAUTHENTICATED" | "FORBIDDEN";
 
@@ -34,9 +35,13 @@ export async function getCurrentUser(): Promise<User | null> {
       return null;
     }
 
-    return await db.user.findUnique({
-      where: { id: session.user.id },
-    });
+    const [currentUser] = await db
+      .select()
+      .from(userTable)
+      .where(eq(userTable.id, session.user.id))
+      .limit(1);
+
+    return currentUser ?? null;
   } catch (error) {
     console.error("auth-guards:getCurrentUser failed", error);
     throw error;
@@ -54,15 +59,15 @@ export async function requireSession(): Promise<User> {
 }
 
 export function isAdmin(user: { role: UserRole }) {
-  return user.role === UserRole.ADMIN;
+  return user.role === UserRoles.ADMIN;
 }
 
 export function isEditor(user: { role: UserRole }) {
-  return user.role === UserRole.EDITOR || isAdmin(user);
+  return user.role === UserRoles.EDITOR || isAdmin(user);
 }
 
 export function isWriter(user: { role: UserRole }) {
-  return user.role === UserRole.WRITER || isEditor(user);
+  return user.role === UserRoles.WRITER || isEditor(user);
 }
 
 export async function requireWriter(): Promise<User> {

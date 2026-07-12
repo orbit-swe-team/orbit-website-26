@@ -1,9 +1,9 @@
 import { betterAuth } from "better-auth";
-import { prismaAdapter } from "better-auth/adapters/prisma";
+import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { nextCookies } from "better-auth/next-js";
 import { genericOAuth } from "better-auth/plugins";
-import { UserRole } from "@/generated/prisma/enums";
 import { db } from "../../db";
+import { authSchema } from "../../db/schema";
 import {
   DAUTH_AUTHORIZATION_URL,
   DAUTH_SCOPES,
@@ -11,6 +11,7 @@ import {
   DAUTH_USER_INFO_URL,
 } from "./dauth-debug";
 import { normalizeDauthProfile } from "./dauth-profile";
+import { USER_ROLE_VALUES, UserRole } from "./user-roles";
 
 function getRequiredEnv(name: string) {
   const value = process.env[name];
@@ -55,19 +56,12 @@ async function readDauthUserInfo(accessToken: string) {
     name: dauthProfile.name,
   };
 }
-const USER_ROLE_VALUES = [
-  UserRole.USER,
-  UserRole.WRITER,
-  UserRole.EDITOR,
-  UserRole.ADMIN,
-];
-
 export const auth = betterAuth({
   basePath: "/api/auth",
   user: {
     additionalFields: {
       role: {
-        type: USER_ROLE_VALUES,
+        type: [...USER_ROLE_VALUES],
         required: false,
         input: false,
         defaultValue: UserRole.USER,
@@ -94,8 +88,9 @@ export const auth = betterAuth({
     disableSignUp: true,
     minPasswordLength: 8,
   },
-  database: prismaAdapter(db, {
-    provider: "postgresql",
+  database: drizzleAdapter(db, {
+    provider: "pg",
+    schema: authSchema,
   }),
   plugins: [
     genericOAuth({
